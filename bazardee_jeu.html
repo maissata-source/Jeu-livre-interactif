@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Bazardée — App interactive</title>
+  <style>
+    :root {
+      --bg: #09090f;
+      --phone: #111827;
+      --panel: rgba(17, 24, 39, 0.95);
+      --panel-soft: rgba(30, 41, 59, 0.92);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --pink: #f472b6;
+      --violet: #8b5cf6;
+      --rose: #fb7185;
+      --cyan: #22d3ee;
+      --green: #34d399;
+      --shadow: 0 20px 50px rgba(0,0,0,0.4);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(244,114,182,0.18), transparent 25%),
+        radial-gradient(circle at bottom right, rgba(139,92,246,0.18), transparent 30%),
+        linear-gradient(180deg, #030712, #111827 60%, #020617);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1200px;
+      display: grid;
+      grid-template-columns: 430px minmax(320px, 1fr);
+      gap: 22px;
+      align-items: start;
+    }
+
+    .phone {
+      width: 100%;
+      max-width: 430px;
+      min-height: 860px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(17,24,39,0.98), rgba(15,23,42,0.98));
+      border: 10px solid #0b1020;
+      border-radius: 42px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 16px;
+    }
+
+    .notch {
+      width: 148px;
+      height: 28px;
+      background: #020617;
+      border-radius: 0 0 18px 18px;
+      margin: 0 auto;
+    }
+
+    .screen {
+      min-height: 820px;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at top, rgba(244,114,182,0.12), transparent 30%),
+        linear-gradient(180deg, rgba(15,23,42,1), rgba(17,24,39,1));
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 18px 8px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 18px 12px;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand small {
+      color: #c4b5fd;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.68rem;
+    }
+
+    .brand strong {
+      font-size: 1.25rem;
+    }
+
+    .icon-btn {
+      border: none;
+      color: white;
+      width: 42px;
+      height: 42px;
+      border-radius: 16px;
+      background: rgba(255,255,255,0.08);
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .hero-card {
+      margin: 0 18px 14px;
+      padding: 18px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(244,114,182,0.22), rgba(139,92,246,0.14));
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      right: -30px;
+      bottom: -30px;
+      width: 140px;
+      height: 140px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(255,255,255,0.12), transparent 70%);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      font-size: 0.76rem;
+      margin-bottom: 10px;
+    }
+
+    .hero-card h1, .hero-card h2 {
+      margin: 0 0 8px;
+      line-height: 1.15;
+    }
+
+    .hero-card p {
+      margin: 0;
+      color: #eef2ff;
+      line-height: 1.55;
+      font-size: 0.95rem;
+      max-width: 88%;
+    }
+
+    .scene-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 0 18px 18px;
+      gap: 14px;
+    }
+
+    .scene-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.08);
+      color: white;
+    }
+
+    .story-card, .message-card, .choice-card, .bottom-sheet, .sidebar-card {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.18);
+    }
+
+    .story-card {
+      padding: 18px;
+    }
+
+    .story-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.18rem;
+    }
+
+    .story-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 0.96rem;
+    }
+
+    .message-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .message-card {
+      padding: 14px 16px;
+      background: linear-gradient(135deg, rgba(51,65,85,0.88), rgba(30,41,59,0.92));
+    }
+
+    .message-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      font-size: 0.84rem;
+      color: #e9d5ff;
+    }
+
+    .message-body {
+      color: #e2e8f0;
+      font-size: 0.93rem;
+      line-height: 1.5;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice-card {
+      width: 100%;
+      padding: 16px;
+      text-align: left;
+      border: none;
+      color: white;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(51,65,85,0.96), rgba(30,41,59,0.96));
+      transition: transform 0.16s ease, opacity 0.16s ease, background 0.2s ease;
+    }
+
+    .choice-card:hover, .icon-btn:hover, .action-btn:hover, .nav-btn:hover, .wardrobe-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.97;
+    }
+
+    .choice-card strong {
+      display: block;
+      font-size: 0.98rem;
+      margin-bottom: 5px;
+    }
+
+    .choice-card span {
+      color: #cbd5e1;
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .bottom-nav {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      padding: 14px 18px 18px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      background: rgba(2,6,23,0.65);
+      backdrop-filter: blur(8px);
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 10px 6px;
+      background: rgba(255,255,255,0.06);
+      color: white;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .side-panel {
+      display: grid;
+      gap: 18px;
+    }
+
+    .sidebar-card {
+      padding: 20px;
+      background: rgba(15,23,42,0.94);
+    }
+
+    .sidebar-card h2, .sidebar-card h3 {
+      margin-top: 0;
+    }
+
+    .avatar-wrap {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 180px;
+      height: 240px;
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(244,114,182,0.22), rgba(139,92,246,0.12));
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .avatar-figure {
+      width: 140px;
+      height: 200px;
+      position: relative;
+    }
+
+    .hair {
+      position: absolute;
+      top: 2px;
+      left: 31px;
+      width: 80px;
+      height: 55px;
+      background: #2d1b19;
+      border-radius: 42px 42px 30px 30px;
+      z-index: 2;
+    }
+
+    .head {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f2c7a5, #dba47d);
+      margin: 10px auto 0;
+      position: relative;
+      z-index: 3;
+    }
+
+    .body-shape {
+      width: 94px;
+      height: 108px;
+      margin: -2px auto 0;
+      border-radius: 28px 28px 18px 18px;
+      background: linear-gradient(180deg, #64748b, #334155);
+      position: relative;
+      z-index: 1;
+    }
+
+    .legs {
+      position: absolute;
+      bottom: 0;
+      left: 42px;
+      width: 58px;
+      height: 70px;
+    }
+
+    .leg {
+      position: absolute;
+      width: 20px;
+      height: 70px;
+      background: #1e293b;
+      border-radius: 12px;
+      bottom: 0;
+    }
+
+    .leg.left { left: 0; }
+    .leg.right { right: 0; }
+
+    .tag-list { margin: 10px 0 0; }
+
+    .tag {
+      display: inline-block;
+      margin: 0 8px 8px 0;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .wardrobe-grid, .action-row {
+      display: grid;
+      gap: 10px;
+    }
+
+    .wardrobe-btn, .action-btn {
+      border: none;
+      border-radius: 18px;
+      padding: 13px 14px;
+      color: white;
+      cursor: pointer;
+      text-align: left;
+      background: linear-gradient(135deg, #4c1d95, #7c3aed);
+      font-size: 0.92rem;
+    }
+
+    .action-row {
+      grid-template-columns: repeat(2, 1fr);
+      margin-top: 14px;
+    }
+
+    .action-btn.music { background: linear-gradient(135deg, #0f766e, #06b6d4); }
+    .action-btn.reset { background: linear-gradient(135deg, #e11d48, #8b5cf6); }
+
+    .meters {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .meter-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    .bar {
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pink), var(--violet));
+    }
+
+    .history-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+
+    .phone-preview {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .preview-tile {
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      min-height: 92px;
+    }
+
+    .footer-note {
+      color: #c4b5fd;
+      font-size: 0.87rem;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 980px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+      .phone {
+        position: static;
+        min-height: 820px;
+      }
+      .avatar-wrap {
+        grid-template-columns: 1fr;
+      }
+      .avatar {
+        margin: 0 auto;
+      }
+      .phone-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <section class="phone">
+      <div class="notch"></div>
+      <div class="screen">
+        <div class="status-bar">
+          <span>9:41</span>
+          <span>📶 5G 🔋 92%</span>
+        </div>
+
+        <div class="topbar">
+          <div class="brand">
+            <small>interactive story app</small>
+            <strong>Bazardée</strong>
+          </div>
+          <button class="icon-btn" id="musicTopBtn">♫</button>
+        </div>
+
+        <div id="heroMount"></div>
+
+        <div class="scene-area">
+          <div id="game"></div>
+        </div>
+
+        <div class="bottom-nav">
+          <button class="nav-btn" onclick="renderScene('cover')">Accueil</button>
+          <button class="nav-btn" onclick="scrollToChoices()">Choix</button>
+          <button class="nav-btn" onclick="scrollToStats()">Jauges</button>
+          <button class="nav-btn" onclick="restartGame()">Reset</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side-panel">
+      <div class="sidebar-card">
+        <h3>Profil de Naya</h3>
+        <div class="avatar-wrap">
+          <div class="avatar">
+            <div class="avatar-figure">
+              <div class="hair"></div>
+              <div class="head"></div>
+              <div class="body-shape" id="avatarBody"></div>
+              <div class="legs">
+                <div class="leg left"></div>
+                <div class="leg right"></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <div class="tag-list" id="profileTags"></div>
+            <div class="wardrobe-grid">
+              <button class="wardrobe-btn" onclick="quickWardrobe('Rebelle')">Look Rebelle</button>
+              <button class="wardrobe-btn" onclick="quickWardrobe('Chic')">Look Chic</button>
+              <button class="wardrobe-btn" onclick="quickWardrobe('Street coloré')">Look Street coloré</button>
+            </div>
+            <div class="action-row">
+              <button class="action-btn music" id="musicBtn">Activer le son</button>
+              <button class="action-btn reset" id="restartBtn">Recommencer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card" id="statsPanel">
+        <h3>Jauges</h3>
+        <div class="meters">
+          <div>
+            <div class="meter-label"><span>Confiance</span><span id="confidenceVal">50</span></div>
+            <div class="bar"><div class="fill" id="confidenceBar" style="width:50%"></div></div>
+          </div>
+          <div>
+            <div class="meter-label"><span>Liberté</span><span id="freedomVal">50</span></div>
+            <div class="bar"><div class="fill" id="freedomBar" style="width:50%"></div></div>
+          </div>
+          <div>
+            <div class="meter-label"><span>Émotion</span><span id="emotionVal">50</span></div>
+            <div class="bar"><div class="fill" id="emotionBar" style="width:50%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <h3>Résumé des choix</h3>
+        <ul class="history-list" id="historyList">
+          <li>Aucun choix pour le moment.</li>
+        </ul>
+      </div>
+
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const state = {
+      style: null,
+      personality: null,
+      dream: null,
+      history: [],
+      confidence: 50,
+      freedom: 50,
+      emotion: 50,
+      musicOn: false,
+      currentMood: 'cover'
+    };
+
+    const wardrobeStyles = {
+      'Rebelle': 'linear-gradient(180deg, #111827, #374151)',
+      'Chic': 'linear-gradient(180deg, #f3e8ff, #c4b5fd)',
+      'Street coloré': 'linear-gradient(180deg, #fb7185, #8b5cf6)'
+    };
+
+    function clamp(n) {
+      return Math.max(0, Math.min(100, n));
+    }
+
+    function modStats(conf = 0, free = 0, emo = 0) {
+      state.confidence = clamp(state.confidence + conf);
+      state.freedom = clamp(state.freedom + free);
+      state.emotion = clamp(state.emotion + emo);
+      updateSidebar();
+    }
+
+    function setMood(mood) {
+      state.currentMood = mood;
+      if (state.musicOn) playMood();
+      renderHero();
+    }
+
+    const scenes = {
+      cover: {
+        cover: true,
+        title: 'Bazardée',
+        subtitle: 'Visual novel mobile',
+        heroText: `Choisis son style, ses réactions, ses relations et son avenir. Chaque décision change l'ambiance et la trajectoire de Naya.`,
+        text: `Dans le quartier, tout le monde pense connaître Naya. Mais personne ne sait vraiment ce qu'elle ressent. Ce soir, tu vas choisir ses vêtements, son caractère, ses décisions et la route qu'elle prendra.`
+      },
+      introStyle: {
+        mood: 'soft',
+        title: 'Chapitre 1 — Le miroir',
+        heroText: `Première étape : choisir comment Naya apparaît au monde avant même de parler.`,
+        text: `Avant de sortir de sa chambre, Naya se regarde dans le miroir. Ce soir, son apparence dira déjà quelque chose d'elle. Comment s'habille-t-elle ?`,
+        choices: [
+          { label: 'A. Look rebelle', desc: "Blouson noir, jean large, baskets, boucle d'oreille argentée.", action: () => { state.style = 'Rebelle'; addHistory('Style choisi : Rebelle'); modStats(6, 8, 2); }, next: 'introPersonality' },
+          { label: 'B. Look chic', desc: "Robe simple, veste beige, collier discret, bottines.", action: () => { state.style = 'Chic'; addHistory('Style choisi : Chic'); modStats(8, 2, 4); }, next: 'introPersonality' },
+          { label: 'C. Look street coloré', desc: 'Bomber oversize, cargo, sneakers flashy.', action: () => { state.style = 'Street coloré'; addHistory('Style choisi : Street coloré'); modStats(4, 7, 6); }, next: 'introPersonality' }
+        ]
+      },
+      introPersonality: {
+        mood: 'soft',
+        title: 'Chapitre 1 — Son caractère',
+        heroText: `Le style ne suffit pas. Ce qui décide de la suite, c'est aussi sa manière de réagir.`,
+        text: `Tout le quartier croit connaître Naya. Mais au fond, qu'est-ce qui la dirige vraiment ?`,
+        choices: [
+          { label: 'A. Impulsive', desc: 'Elle agit avant de réfléchir.', action: () => { state.personality = 'Impulsive'; addHistory('Personnalité : Impulsive'); modStats(-2, 8, 10); }, next: 'introDream' },
+          { label: 'B. Sensible', desc: 'Elle cache sa douleur derrière le silence.', action: () => { state.personality = 'Sensible'; addHistory('Personnalité : Sensible'); modStats(2, -1, 12); }, next: 'introDream' },
+          { label: 'C. Ambitieuse', desc: "Elle veut prouver qu'elle peut réussir seule.", action: () => { state.personality = 'Ambitieuse'; addHistory('Personnalité : Ambitieuse'); modStats(10, 6, -2); }, next: 'introDream' }
+        ]
+      },
+      introDream: {
+        mood: 'soft',
+        title: 'Chapitre 1 — Son rêve secret',
+        heroText: `Derrière les tensions, il y a toujours un désir profond qui pousse à agir.`,
+        text: `Derrière sa colère, Naya cache un vrai désir. Qu'est-ce qu'elle veut au fond ?`,
+        choices: [
+          { label: 'A. Trouver le grand amour', desc: 'Être enfin aimée pour de vrai.', action: () => { state.dream = 'Grand amour'; addHistory('Rêve : Trouver le grand amour'); modStats(0, 0, 10); }, next: 'familyFight' },
+          { label: 'B. Quitter le quartier', desc: 'Partir et recommencer ailleurs.', action: () => { state.dream = 'Quitter le quartier'; addHistory('Rêve : Quitter le quartier'); modStats(2, 12, 2); }, next: 'familyFight' },
+          { label: 'C. Réussir seule', desc: 'Ne plus dépendre de personne.', action: () => { state.dream = 'Réussir seule'; addHistory('Rêve : Réussir seule'); modStats(10, 6, -1); }, next: 'familyFight' }
+        ]
+      },
+      familyFight: {
+        mood: 'tense',
+        title: 'Chapitre 2 — La dispute',
+        heroText: `La maison devient une cage. Tout peut exploser à partir d'un seul mot de trop.`,
+        text: `Dans la cuisine, l'ambiance explose. Sa mère lui reproche son attitude. Son père coupe court : plus de sorties, plus de téléphone, plus de liberté pour ce soir. La porte de sa chambre claque. Naya s'assoit sur son lit, regarde la fenêtre... et doit décider quoi faire.`,
+        messages: [
+          { from: 'Maman', time: '21:07', body: 'Tu ne peux pas continuer comme ça, Naya.' },
+          { from: 'Papa', time: '21:08', body: 'Ce soir tu restes ici. C’est fini.' }
+        ],
+        choices: [
+          { label: 'A. Elle reste dans sa chambre', desc: 'Elle essaie de se calmer et de réfléchir.', action: () => { addHistory('Après la dispute, Naya reste enfermée dans sa chambre.'); modStats(3, -4, 4); }, next: 'stayRoom' },
+          { label: 'B. Elle écrit un message en cachette', desc: 'Elle cherche une personne de confiance.', action: () => { addHistory('Après la dispute, Naya envoie un message en cachette.'); modStats(1, 1, 7); }, next: 'secretMessage' },
+          { label: 'C. Elle s’enfuit de la maison', desc: 'Elle prend son blouson et part sans se retourner.', action: () => { addHistory('Après la dispute, Naya s’enfuit de chez elle.'); modStats(-3, 14, 10); }, next: 'runAway' }
+        ]
+      },
+      stayRoom: {
+        mood: 'soft',
+        title: 'Chapitre 3 — Le silence',
+        heroText: `Quand tout se calme dehors, les pensées deviennent encore plus bruyantes dedans.`,
+        text: `Naya reste dans l'obscurité. La colère redescend un peu. Un vieux téléphone s'allume une dernière fois. Un message s'affiche : “On sort tous ce soir. Tu viens ?”`,
+        messages: [
+          { from: 'Groupe Soirée', time: '21:34', body: 'On sort tous ce soir. Tu viens ?' }
+        ],
+        choices: [
+          { label: 'A. “Non, je reste chez moi.”', desc: 'Elle tente d’éviter les ennuis.', action: () => { addHistory('Naya refuse de sortir.'); modStats(5, -3, -1); }, next: 'nightRoutine' },
+          { label: 'B. “Je peux pas, mes parents me surveillent.”', desc: 'Elle dit la vérité.', action: () => { addHistory('Naya avoue qu’elle est bloquée chez elle.'); modStats(7, -1, 1); }, next: 'nightRoutine' },
+          { label: 'C. “Attendez-moi, je trouve un moyen.”', desc: 'Elle prépare quand même sa sortie.', action: () => { addHistory('Naya décide finalement de trouver un moyen de sortir.'); modStats(-2, 8, 6); }, next: 'getReady' }
+        ]
+      },
+      nightRoutine: {
+        mood: 'soft',
+        title: 'Chapitre 3 — La nuit avance',
+        heroText: `Même sans sortir, la nuit peut changer quelque chose en elle.`,
+        text: `La maison devient silencieuse. Naya ne dort pas. Elle hésite encore entre la colère, la tristesse et l'envie de tout changer dès demain.`,
+        choices: [
+          { label: 'A. Elle écrit dans son carnet', desc: 'Elle met de l’ordre dans sa tête.', action: () => { addHistory('Naya écrit ses pensées dans un carnet.'); modStats(7, 0, -2); }, next: 'morningTurn' },
+          { label: 'B. Elle écoute de la musique avec ses écouteurs', desc: 'Elle cherche à s’apaiser.', action: () => { addHistory('Naya s’isole avec sa musique.'); modStats(2, 1, 4); }, next: 'dreamSequence' },
+          { label: 'C. Elle prépare un sac en secret', desc: 'Au cas où elle partirait demain.', action: () => { addHistory('Naya prépare un sac en cachette.'); modStats(1, 8, 3); }, next: 'morningTurn' }
+        ]
+      },
+      dreamSequence: {
+        mood: 'soft',
+        title: 'Interlude — Entre rêve et réalité',
+        heroText: `Certaines décisions naissent d’abord dans l’imagination avant d’exister pour de vrai.`,
+        text: `À moitié endormie, Naya s'imagine dans une autre vie. Une ville plus grande, des vêtements choisis pour elle-même, des gens qui ne la jugent pas avant de la connaître. Quand elle ouvre les yeux, une question reste : que veut-elle sauver en priorité ?`,
+        choices: [
+          { label: 'A. Sa relation avec sa mère', desc: 'Elle ne veut pas tout casser.', action: () => { addHistory('Naya réalise qu’elle veut sauver le lien avec sa mère.'); modStats(6, -1, 2); }, next: 'morningTurn' },
+          { label: 'B. Son indépendance', desc: 'Elle veut respirer sans demander la permission.', action: () => { addHistory('Naya veut d’abord retrouver son indépendance.'); modStats(3, 7, 1); }, next: 'morningTurn' },
+          { label: 'C. Son image', desc: 'Elle veut que le quartier arrête de parler à sa place.', action: () => { addHistory('Naya veut changer l’image qu’on a d’elle.'); modStats(8, 2, 0); }, next: 'morningTurn' }
+        ]
+      },
+      secretMessage: {
+        mood: 'soft',
+        title: 'Chapitre 4 — Le message caché',
+        heroText: `Un message envoyé au bon moment peut faire basculer toute une nuit.`,
+        text: `Elle ouvre une conversation. À qui Naya écrit-elle ?`,
+        messages: [
+          { from: 'Contacts', time: '21:41', body: 'Inès • Maël • Soraya' }
+        ],
+        choices: [
+          { label: 'A. À Inès', desc: 'Sa meilleure amie, loyale et protectrice.', action: () => { addHistory('Naya écrit à Inès.'); modStats(5, 0, 5); }, next: 'afterInes' },
+          { label: 'B. À Maël', desc: 'Le garçon qui lui plaît, charismatique mais flou.', action: () => { addHistory('Naya écrit à Maël.'); modStats(-1, 2, 10); }, next: 'afterMael' },
+          { label: 'C. À Soraya', desc: 'Sa cousine plus âgée, plus posée.', action: () => { addHistory('Naya écrit à Soraya.'); modStats(6, 1, 4); }, next: 'afterSoraya' }
+        ]
+      },
+      afterInes: {
+        mood: 'soft',
+        title: 'Réponse d’Inès',
+        heroText: `Avec Inès, Naya peut être fragile sans avoir à jouer un rôle.`,
+        text: `Inès lui répond presque tout de suite : “Ne fais pas n'importe quoi. Je viens te voir demain si tu veux. Ce soir, reste tranquille.” Que décide Naya ?`,
+        messages: [
+          { from: 'Inès', time: '21:43', body: 'Ne fais pas n’importe quoi. Je viens demain si tu veux.' }
+        ],
+        choices: [
+          { label: 'A. Elle écoute Inès', desc: 'Elle reste à la maison pour une nuit.', action: () => { addHistory('Naya écoute Inès et reste calme.'); modStats(8, -3, -2); }, next: 'nightRoutine' },
+          { label: 'B. Elle ment et sort quand même', desc: 'Elle ne supporte pas d’attendre.', action: () => { addHistory('Naya désobéit malgré le conseil d’Inès.'); modStats(-2, 7, 8); }, next: 'getReady' },
+          { label: 'C. Elle demande à Inès de venir la chercher', desc: 'Elle veut partir, mais pas seule.', action: () => { addHistory('Naya demande à Inès de venir la chercher.'); modStats(4, 4, 4); }, next: 'safeRoute' }
+        ]
+      },
+      afterMael: {
+        mood: 'romance',
+        title: 'Réponse de Maël',
+        heroText: `Avec Maël, tout paraît plus intense — et plus flou en même temps.`,
+        text: `Maël envoie : “Je peux passer en bas dans vingt minutes.” Le cœur de Naya s'emballe.`,
+        messages: [
+          { from: 'Maël', time: '21:45', body: 'Je peux passer en bas dans vingt minutes.' }
+        ],
+        choices: [
+          { label: 'A. Elle descend le rejoindre', desc: 'Elle cède à l’impulsion.', action: () => { addHistory('Naya rejoint Maël dehors.'); modStats(-2, 8, 12); }, next: 'getReady' },
+          { label: 'B. Elle lui dit non pour ce soir', desc: 'Elle garde le contrôle.', action: () => { addHistory('Naya refuse finalement de voir Maël.'); modStats(9, 0, -2); }, next: 'nightRoutine' },
+          { label: 'C. Elle lui demande de parler seulement par message', desc: 'Elle veut de la distance.', action: () => { addHistory('Naya garde Maël à distance.'); modStats(6, 1, 3); }, next: 'maelTalk' }
+        ]
+      },
+      afterSoraya: {
+        mood: 'soft',
+        title: 'Réponse de Soraya',
+        heroText: `Soraya représente l’adulte capable de comprendre sans écraser.`,
+        text: `Soraya répond : “Partir sur un coup de tête, c'est facile. Construire sa vie, c'est plus dur. Réfléchis.”`,
+        messages: [
+          { from: 'Soraya', time: '21:47', body: 'Partir sur un coup de tête, c’est facile. Construire sa vie, c’est plus dur.' }
+        ],
+        choices: [
+          { label: 'A. Elle suit ce conseil', desc: 'Elle temporise enfin.', action: () => { addHistory('Naya décide de réfléchir avant d’agir.'); modStats(8, -1, -1); }, next: 'nightRoutine' },
+          { label: 'B. Elle sort quand même', desc: 'Elle pense que personne ne la comprend.', action: () => { addHistory('Naya ignore Soraya et quitte la maison.'); modStats(-3, 9, 8); }, next: 'runAway' },
+          { label: 'C. Elle demande à voir Soraya', desc: 'Peut-être la seule adulte qui l’écoute vraiment.', action: () => { addHistory('Naya accepte l’aide de Soraya.'); modStats(6, 1, 3); }, next: 'safeRoute' }
+        ]
+      },
+      getReady: {
+        mood: 'party',
+        title: 'Chapitre 5 — Se préparer',
+        heroText: `Avant de sortir, le moindre détail devient une décision sur l’image qu’elle renvoie.`,
+        text: `Avant de sortir, Naya hésite devant le miroir. Ce soir, elle peut soit attirer tous les regards, soit rester discrète, soit envoyer un message silencieux à ceux qui la voient de travers.`,
+        choices: [
+          { label: 'A. Elle mise sur le détail qui brille', desc: 'Bijoux, gloss, assurance visible.', action: () => { addHistory('Naya choisit une allure qui attire les regards.'); modStats(8, 2, 4); }, next: 'exitHouse' },
+          { label: 'B. Elle reste sobre et prudente', desc: 'Elle veut garder le contrôle.', action: () => { addHistory('Naya choisit une tenue plus discrète avant de sortir.'); modStats(5, 0, -1); }, next: 'exitHouse' },
+          { label: 'C. Elle change carrément de style', desc: 'Elle veut surprendre tout le monde.', action: () => { addHistory('Naya change totalement de style avant de sortir.'); modStats(6, 6, 3); }, next: 'exitHouse' }
+        ]
+      },
+      exitHouse: {
+        mood: 'tense',
+        title: 'Chapitre 5 — La sortie',
+        heroText: `Fuir n’est jamais totalement silencieux. Même la porte semble juger.`,
+        text: `Le couloir est sombre. La porte d'entrée grince. Un bruit vient du salon : peut-être son père, peut-être juste la télévision. Chaque seconde compte.`,
+        choices: [
+          { label: 'A. Elle sort vite sans regarder derrière elle', desc: 'Le plus simple, c’est d’y aller franchement.', action: () => { addHistory('Naya quitte la maison sans hésiter.'); modStats(-1, 8, 5); }, next: 'runAway' },
+          { label: 'B. Elle laisse un mot sur la table', desc: 'Pour ne pas partir comme une inconnue.', action: () => { addHistory('Naya laisse un mot avant de partir.'); modStats(6, 2, 1); }, next: 'runAway' },
+          { label: 'C. Elle appelle un VTC ou un taxi depuis dehors', desc: 'Elle veut éviter les regards du quartier.', action: () => { addHistory('Naya organise sa fuite discrètement.'); modStats(3, 6, 2); }, next: 'streetChoice' }
+        ]
+      },
+      streetChoice: {
+        mood: 'tense',
+        title: 'Chapitre 6 — Dehors',
+        heroText: `Une fois dehors, chaque direction semble déjà contenir une version différente d’elle-même.`,
+        text: `L'air de la nuit la frappe au visage. Le quartier paraît différent quand on le quitte en cachette. Une voiture approche au ralenti, son téléphone vibre, et elle comprend qu'elle doit choisir vite.`,
+        choices: [
+          { label: 'A. Elle rejoint la voiture', desc: 'Prendre de la distance immédiatement.', action: () => { addHistory('Naya monte dans une voiture pour s’éloigner vite.'); modStats(0, 9, 4); }, next: 'party' },
+          { label: 'B. Elle change d’avis et rejoint Inès', desc: 'Elle préfère la sécurité.', action: () => { addHistory('Au dernier moment, Naya choisit la sécurité chez Inès.'); modStats(6, 1, 0); }, next: 'safeRoute' },
+          { label: 'C. Elle marche seule jusqu’à la gare', desc: 'Elle veut sentir qu’elle choisit sa route seule.', action: () => { addHistory('Naya marche seule dans la nuit jusqu’à la gare.'); modStats(2, 10, 5); }, next: 'stationRoute' }
+        ]
+      },
+      runAway: {
+        mood: 'tense',
+        title: 'Chapitre 6 — La fuite',
+        heroText: `Le quartier n’est plus un décor : c’est un labyrinthe de possibilités.`,
+        text: `Les larmes aux yeux, Naya sort dans la nuit. Au coin de la rue, trois directions s'offrent à elle.`,
+        choices: [
+          { label: 'A. Aller chez Inès', desc: 'Chercher un refuge sûr.', action: () => { addHistory('Naya se dirige vers chez Inès.'); modStats(4, 3, 2); }, next: 'safeRoute' },
+          { label: 'B. Aller à la soirée', desc: 'Bruit, lumière, tentation.', action: () => { addHistory('Naya se dirige vers la soirée.'); modStats(-2, 8, 10); }, next: 'party' },
+          { label: 'C. Aller à la gare', desc: 'Fuir pour de bon.', action: () => { addHistory('Naya se dirige vers la gare.'); modStats(-1, 14, 7); }, next: 'stationRoute' }
+        ]
+      },
+      party: {
+        mood: 'party',
+        title: 'Chapitre 7 — La soirée',
+        heroText: `Dans la fête, chacun joue un rôle. Naya doit choisir le sien.`,
+        text: `La musique est trop forte. Les regards sont lourds. Maël s'approche et lui tend un verre.`,
+        choices: [
+          { label: 'A. Elle accepte le verre', desc: 'Elle se laisse porter par la nuit.', action: () => { addHistory('À la soirée, Naya accepte le verre de Maël.'); modStats(-5, 4, 12); }, next: 'partySecond' },
+          { label: 'B. Elle refuse et garde le contrôle', desc: 'Elle reste lucide.', action: () => { addHistory('À la soirée, Naya garde le contrôle.'); modStats(8, 2, -1); }, next: 'outsideTalk' },
+          { label: 'C. Elle propose de sortir prendre l’air', desc: 'Elle veut parler vraiment.', action: () => { addHistory('Naya préfère parler à l’extérieur.'); modStats(5, 1, 4); }, next: 'outsideTalk' }
+        ]
+      },
+      partySecond: {
+        mood: 'party',
+        title: 'Chapitre 7 — Les regards du quartier',
+        heroText: `Même au milieu du bruit, la réputation de Naya la suit partout.`,
+        text: `À peine entrée dans l'ambiance, Naya remarque deux filles du quartier au fond de la pièce. Elles chuchotent en la regardant. La soirée n'est pas seulement une fête : c'est aussi un théâtre.`,
+        choices: [
+          { label: 'A. Elle les ignore', desc: 'Elle refuse de leur donner de l’importance.', action: () => { addHistory('Naya ignore les regards du quartier à la soirée.'); modStats(5, 0, 2); }, next: 'outsideTalk' },
+          { label: 'B. Elle va leur parler directement', desc: 'Quitte à créer un clash.', action: () => { addHistory('Naya confronte celles qui parlent d’elle.'); modStats(3, 4, 8); }, next: 'reputationChoice' },
+          { label: 'C. Elle demande à Maël de rester près d’elle', desc: 'Elle cherche un appui immédiat.', action: () => { addHistory('Naya se rapproche de Maël pour ne pas rester seule.'); modStats(-2, 1, 6); }, next: 'loveRoute' }
+        ]
+      },
+      reputationChoice: {
+        mood: 'tense',
+        title: 'Chapitre 8 — L’image qu’on te colle',
+        heroText: `Parfois, se défendre n’est pas seulement répondre : c’est reprendre le récit.`,
+        text: `Le ton monte vite. Naya comprend que dans ce quartier, une réputation peut se fabriquer en une nuit. Elle peut répliquer, partir, ou transformer la scène à son avantage.`,
+        choices: [
+          { label: 'A. Elle répond sèchement', desc: 'Elle refuse de se laisser écraser.', action: () => { addHistory('Naya répond sèchement et défend son image.'); modStats(4, 3, 6); }, next: 'outsideTalk' },
+          { label: 'B. Elle quitte la pièce avant que ça dégénère', desc: 'Partir, c’est parfois garder le contrôle.', action: () => { addHistory('Naya coupe court au conflit et s’éloigne.'); modStats(6, 2, -1); }, next: 'outsideTalk' },
+          { label: 'C. Elle filme une courte story positive pour reprendre la narration', desc: 'Elle veut montrer une autre version d’elle-même.', action: () => { addHistory('Naya reprend le contrôle de son image sur les réseaux.'); modStats(9, 4, 1); }, next: 'outsideTalk' }
+        ]
+      },
+      outsideTalk: {
+        mood: 'romance',
+        title: 'Sous le lampadaire',
+        heroText: `Quand la foule disparaît, il ne reste que les intentions — et les doutes.`,
+        text: `Dehors, Maël devient soudain sérieux : “Tu peux venir avec moi ce soir si tu veux. T'as pas besoin de rentrer tout de suite.”`,
+        messages: [
+          { from: 'Maël', time: '00:21', body: 'Tu peux venir avec moi ce soir si tu veux.' }
+        ],
+        choices: [
+          { label: 'A. Elle lui fait confiance', desc: 'Elle suit son cœur.', action: () => { addHistory('Naya décide de faire confiance à Maël.'); modStats(-3, 7, 10); }, next: 'maelOffer' },
+          { label: 'B. Elle rentre chez elle', desc: 'Sa fierté souffre, mais elle rentre.', action: () => { addHistory('Naya rentre chez elle malgré tout.'); modStats(7, -2, 1); }, next: 'homeReturn' },
+          { label: 'C. Elle appelle Inès', desc: 'Elle refuse de rester seule avec lui.', action: () => { addHistory('Naya appelle Inès pour être en sécurité.'); modStats(5, 0, 2); }, next: 'safeRoute' }
+        ]
+      },
+      maelOffer: {
+        mood: 'romance',
+        title: 'Chapitre 8 — La proposition de Maël',
+        heroText: `L’intimité peut ressembler à une promesse… ou à un piège flou.`,
+        text: `Maël dit qu'il connaît un endroit plus calme, loin du bruit et des gens qui parlent. Mais Naya sent qu'en acceptant, elle entre dans quelque chose de plus intime et de plus flou.`,
+        choices: [
+          { label: 'A. Elle le suit', desc: 'Elle veut croire au moment.', action: () => { addHistory('Naya accepte de suivre Maël dans un endroit plus calme.'); modStats(-4, 5, 10); }, next: 'loveRoute' },
+          { label: 'B. Elle lui dit qu’elle a besoin de temps', desc: 'Elle ralentit le rythme.', action: () => { addHistory('Naya demande du temps avant d’aller plus loin avec Maël.'); modStats(8, 1, 0); }, next: 'morningTurn' },
+          { label: 'C. Elle lui pose une vraie question : “Tu veux quoi au juste ?”', desc: 'Elle réclame de la clarté.', action: () => { addHistory('Naya demande à Maël d’être clair sur ses intentions.'); modStats(10, 2, -1); }, next: 'maelTruth' }
+        ]
+      },
+      maelTruth: {
+        mood: 'romance',
+        title: 'Chapitre 9 — Ce qu’il dit, ce qu’il cache',
+        heroText: `Les mots séduisent vite. La clarté, elle, arrive plus difficilement.`,
+        text: `Maël hésite. Il dit qu'il aime être avec elle, qu'elle est différente, mais il n'arrive pas à promettre plus. Naya comprend alors qu'elle doit décider selon sa propre valeur, pas selon ses mots.`,
+        choices: [
+          { label: 'A. Elle accepte la relation floue', desc: 'Elle pense pouvoir gérer.', action: () => { addHistory('Naya accepte une relation sans vraie définition.'); modStats(-6, 1, 7); }, next: 'loveRoute' },
+          { label: 'B. Elle coupe court', desc: 'Elle ne veut pas être une option.', action: () => { addHistory('Naya refuse d’être une option pour Maël.'); modStats(12, 2, -2); }, next: 'rebuildRoute' },
+          { label: 'C. Elle rentre et réfléchit avant d’agir', desc: 'Elle veut se choisir d’abord.', action: () => { addHistory('Naya rentre pour réfléchir avant de décider pour Maël.'); modStats(8, 0, 0); }, next: 'morningTurn' }
+        ]
+      },
+      homeReturn: {
+        mood: 'tense',
+        title: 'Chapitre 9 — Le retour à la maison',
+        heroText: `Revenir n’efface rien, mais ça peut ouvrir une autre manière d’exister chez soi.`,
+        text: `La porte d'entrée est entrouverte. La lumière de la cuisine est encore allumée. Sa mère est là, assise, épuisée. Pour une fois, personne ne crie tout de suite.`,
+        choices: [
+          { label: 'A. Naya s’excuse d’abord', desc: 'Elle choisit d’apaiser la situation.', action: () => { addHistory('Naya s’excuse en rentrant.'); modStats(7, -1, 1); }, next: 'rebuildRoute' },
+          { label: 'B. Naya se ferme et monte dans sa chambre', desc: 'Elle n’est pas prête à parler.', action: () => { addHistory('Naya rentre mais refuse encore la discussion.'); modStats(-1, 0, 3); }, next: 'morningTurn' },
+          { label: 'C. Naya dit qu’elle veut qu’on l’écoute vraiment', desc: 'Elle réclame enfin sa place.', action: () => { addHistory('Naya demande enfin à être écoutée sans être jugée.'); modStats(9, 1, 1); }, next: 'rebuildRoute' }
+        ]
+      },
+      maelTalk: {
+        mood: 'romance',
+        title: 'Conversation tardive',
+        heroText: `Par messages, tout semble plus simple… jusqu’au moment où il faut choisir pour de vrai.`,
+        text: `À travers l'écran, Maël semble plus doux que d'habitude. Mais Naya sent qu'il reste insaisissable. Au matin, elle doit décider vers qui se tourner en premier.`,
+        choices: [
+          { label: 'A. Ses parents', desc: 'Affronter la vérité.', action: () => { addHistory('Au matin, Naya choisit d’affronter ses parents.'); modStats(6, -1, 1); }, next: 'rebuildRoute' },
+          { label: 'B. Maël', desc: 'Suivre ce qu’elle ressent.', action: () => { addHistory('Au matin, Naya choisit Maël.'); modStats(-2, 2, 8); }, next: 'maelTruth' },
+          { label: 'C. Soraya ou Inès', desc: 'Chercher du soutien solide.', action: () => { addHistory('Au matin, Naya cherche du soutien auprès de ses proches.'); modStats(5, 0, 2); }, next: 'safeRoute' }
+        ]
+      },
+      morningTurn: {
+        mood: 'soft',
+        title: 'Chapitre 10 — Le lendemain',
+        heroText: `Le matin n’efface pas la nuit, mais il oblige à regarder les conséquences.`,
+        text: `Le matin, son téléphone affiche plusieurs messages. Son père a écrit : “Rentre. On parlera.” Maël demande si elle va bien. Inès insiste pour avoir de ses nouvelles. Qui choisit-elle en premier ?`,
+        messages: [
+          { from: 'Papa', time: '08:14', body: 'Rentre. On parlera.' },
+          { from: 'Maël', time: '08:16', body: 'Tu vas bien ?' },
+          { from: 'Inès', time: '08:17', body: 'Réponds-moi tout de suite.' }
+        ],
+        choices: [
+          { label: 'A. Ses parents', desc: 'Elle affronte enfin la situation.', action: () => { addHistory('Le lendemain, Naya choisit de répondre à ses parents.'); modStats(7, -2, 1); }, next: 'familyMorning' },
+          { label: 'B. Maël', desc: 'Elle suit ses sentiments.', action: () => { addHistory('Le lendemain, Naya répond d’abord à Maël.'); modStats(-2, 2, 8); }, next: 'maelTruth' },
+          { label: 'C. Inès ou Soraya', desc: 'Elle cherche du soutien avant toute décision.', action: () => { addHistory('Le lendemain, Naya cherche du soutien chez ses proches.'); modStats(5, 0, 3); }, next: 'safeRoute' }
+        ]
+      },
+      familyMorning: {
+        mood: 'soft',
+        title: 'Chapitre 10 — La discussion du matin',
+        heroText: `Quand la tension retombe, il reste la vérité à dire — ou à repousser encore.`,
+        text: `La colère de la veille est retombée. Cette fois, la conversation peut soit réparer un peu les choses, soit tout figer encore plus.`,
+        choices: [
+          { label: 'A. Elle dit toute la vérité', desc: 'Même ce qui fait mal.', action: () => { addHistory('Naya choisit de dire toute la vérité à ses parents.'); modStats(10, 0, 1); }, next: 'rebuildRoute' },
+          { label: 'B. Elle minimise pour éviter les disputes', desc: 'Elle protège encore des morceaux d’elle-même.', action: () => { addHistory('Naya cache encore une partie de la vérité.'); modStats(-1, 1, 4); }, next: 'safeRoute' },
+          { label: 'C. Elle demande du temps avant de tout raconter', desc: 'Elle veut d’abord se stabiliser.', action: () => { addHistory('Naya demande du temps avant d’ouvrir totalement la discussion.'); modStats(5, 1, 0); }, next: 'rebuildRoute' }
+        ]
+      },
+      loveRoute: {
+        mood: 'romance',
+        title: 'Route A — L’amour qui trouble',
+        heroText: `Le désir peut faire croire qu’on choisit, alors qu’on se perd peu à peu.`,
+        text: `La relation avec Maël devient intense, attirante, mais instable. Naya comprend vite qu'être désirée ne veut pas toujours dire être respectée. Elle doit fixer sa ligne.`,
+        choices: [
+          { label: 'A. Elle croit ses promesses', desc: 'Elle s’abandonne à la relation.', action: () => { addHistory('Naya croit les promesses de Maël.'); modStats(-8, 0, 10); }, next: 'endingLost' },
+          { label: 'B. Elle impose des limites', desc: 'Elle veut être aimée sans se perdre.', action: () => { addHistory('Naya impose des limites à Maël.'); modStats(9, 2, 1); }, next: 'endingAwake' },
+          { label: 'C. Elle met fin à la relation', desc: 'Elle choisit sa propre valeur.', action: () => { addHistory('Naya coupe court à la relation avec Maël.'); modStats(12, 3, -1); }, next: 'endingRebuild' }
+        ]
+      },
+      safeRoute: {
+        mood: 'soft',
+        title: 'Route de soutien',
+        heroText: `Être aidée ne l’affaiblit pas : ça lui donne un autre appui pour avancer.`,
+        text: `Entourée par Inès ou Soraya, Naya réalise qu'elle n'a pas besoin de tout porter seule. On lui propose de prendre le temps, de se poser et de réfléchir à la suite.`,
+        choices: [
+          { label: 'A. Elle retourne parler à ses parents', desc: 'La discussion sera difficile, mais nécessaire.', action: () => { addHistory('Naya accepte de rouvrir le dialogue familial.'); modStats(8, -1, 0); }, next: 'rebuildRoute' },
+          { label: 'B. Elle cherche un petit boulot', desc: 'Elle veut gagner en indépendance.', action: () => { addHistory('Naya décide de chercher un petit boulot.'); modStats(10, 4, -1); }, next: 'jobPath' },
+          { label: 'C. Elle prépare son départ autrement', desc: 'Partir oui, mais avec un vrai plan.', action: () => { addHistory('Naya choisit de construire son départ intelligemment.'); modStats(8, 8, 0); }, next: 'futurePlan' }
+        ]
+      },
+      jobPath: {
+        mood: 'hope',
+        title: 'Chapitre 11 — Gagner sa place',
+        heroText: `Le travail devient ici une porte d’entrée vers une version plus stable d’elle-même.`,
+        text: `Pour la première fois, Naya pense à un boulot non comme une punition, mais comme une clé. Elle peut viser quelque chose de pratique, quelque chose de créatif, ou quelque chose qui la pousse dehors.`,
+        choices: [
+          { label: 'A. Travailler dans une boutique de vêtements', desc: 'La mode l’attire depuis longtemps.', action: () => { addHistory('Naya vise un travail en boutique de vêtements.'); modStats(8, 3, 1); }, next: 'endingAwake' },
+          { label: 'B. Chercher un job administratif ou stable', desc: 'Elle veut d’abord sécuriser sa situation.', action: () => { addHistory('Naya cherche un travail stable pour se structurer.'); modStats(10, 2, -1); }, next: 'endingRebuild' },
+          { label: 'C. Essayer un job événementiel ou de nuit', desc: 'Elle veut une vie plus mouvementée.', action: () => { addHistory('Naya s’oriente vers un travail plus agité, plus vivant.'); modStats(4, 7, 3); }, next: 'endingAwake' }
+        ]
+      },
+      futurePlan: {
+        mood: 'hope',
+        title: 'Chapitre 11 — Un plan pour partir autrement',
+        heroText: `Partir devient un projet et non plus seulement un geste de fuite.`,
+        text: `Cette fois, Naya ne veut plus disparaître sur un coup de tête. Elle veut préparer sa sortie, son avenir, et la version d'elle-même qu'elle a envie de devenir.`,
+        choices: [
+          { label: 'A. Partir chez Soraya quelque temps', desc: 'Le temps de se reconstruire.', action: () => { addHistory('Naya prévoit de partir quelque temps chez Soraya.'); modStats(6, 7, 0); }, next: 'endingRebuild' },
+          { label: 'B. Monter un dossier pour une formation ailleurs', desc: 'Elle veut un vrai nouveau départ.', action: () => { addHistory('Naya prépare une formation pour partir ailleurs.'); modStats(10, 6, 0); }, next: 'endingRebuild' },
+          { label: 'C. Rester encore un peu mais fixer ses propres règles', desc: 'Elle veut transformer son présent avant de partir.', action: () => { addHistory('Naya décide de rester encore un peu, mais autrement.'); modStats(8, 3, 1); }, next: 'endingAwake' }
+        ]
+      },
+      stationRoute: {
+        mood: 'tense',
+        title: 'Route B — La gare',
+        heroText: `La liberté sans plan peut ressembler très vite à une autre forme de vertige.`,
+        text: `Assise sur un banc froid, Naya croit toucher la liberté. Mais partir sans argent, sans plan, sans appui, c'est aussi rencontrer la solitude très vite.`,
+        choices: [
+          { label: 'A. Elle monte dans le premier train', desc: 'Elle fuit vers l’inconnu.', action: () => { addHistory('Naya prend un train sans savoir où elle va.'); modStats(-8, 10, 6); }, next: 'endingLost' },
+          { label: 'B. Elle appelle Soraya', desc: 'Elle accepte enfin de demander de l’aide.', action: () => { addHistory('À la gare, Naya appelle Soraya.'); modStats(6, 0, 2); }, next: 'endingAwake' },
+          { label: 'C. Elle rentre chez elle', desc: 'Pas par faiblesse, mais pour repartir autrement.', action: () => { addHistory('À la gare, Naya décide de rentrer.'); modStats(8, -3, 1); }, next: 'familyMorning' }
+        ]
+      },
+      rebuildRoute: {
+        mood: 'hope',
+        title: 'Route C — La reconstruction',
+        heroText: `Se reconstruire, c’est choisir des gestes répétés plutôt qu’un miracle soudain.`,
+        text: `Naya comprend que reprendre sa vie en main ne veut pas dire devenir parfaite du jour au lendemain. Cela veut dire parler, poser ses limites et choisir une direction réelle. Quelle voie veut-elle construire ?`,
+        choices: [
+          { label: 'A. Reprendre une formation', desc: 'Elle veut se redonner un avenir clair.', action: () => { addHistory('Naya décide de reprendre une formation.'); modStats(10, 1, 0); }, next: 'endingRebuild' },
+          { label: 'B. Chercher un emploi', desc: 'Elle veut son indépendance financière.', action: () => { addHistory('Naya cherche un emploi pour avancer.'); modStats(9, 5, -1); }, next: 'jobPath' },
+          { label: 'C. Lancer un projet créatif', desc: 'Mode, musique ou réseaux : elle veut raconter sa propre histoire.', action: () => { addHistory('Naya lance un projet créatif.'); modStats(11, 4, 2); }, next: 'creativePath' }
+        ]
+      },
+      creativePath: {
+        mood: 'hope',
+        title: 'Chapitre 12 — Créer sa propre version',
+        heroText: `Transformer ce qu’elle vit en projet devient une manière de reprendre le pouvoir.`,
+        text: `Naya sent qu'elle peut transformer sa douleur en quelque chose de visible : un compte mode, des textes, de la musique, des vidéos. Mais elle doit choisir l'énergie de ce projet.`,
+        choices: [
+          { label: 'A. Un projet mode et image', desc: 'Montrer qu’elle décide enfin de son style.', action: () => { addHistory('Naya lance un projet autour du style et de l’image.'); modStats(9, 4, 2); }, next: 'endingRebuild' },
+          { label: 'B. Un projet de textes ou de paroles', desc: 'Mettre des mots sur ce qu’elle vit.', action: () => { addHistory('Naya écrit pour raconter ce qu’elle traverse.'); modStats(11, 2, 1); }, next: 'endingRebuild' },
+          { label: 'C. Un projet plus brut, plus provocant', desc: 'Répondre au quartier par une image forte.', action: () => { addHistory('Naya crée un projet plus provocant pour reprendre le pouvoir.'); modStats(7, 6, 3); }, next: 'endingAwake' }
+        ]
+      },
+      endingLost: {
+        ending: true,
+        mood: 'tense',
+        title: 'Fin 1 — Bazardée par les autres',
+        heroText: `Quand les autres écrivent ton histoire à ta place, tu risques de ne plus te reconnaître dedans.`,
+        text: `Naya a laissé les regards, les promesses vides et les décisions prises dans la précipitation décider pour elle. En voulant fuir trop vite, elle s'est perdue dans une vie qu'elle ne contrôlait plus. Mais même cette fin reste une leçon : personne ne peut choisir sa valeur à sa place.`
+      },
+      endingAwake: {
+        ending: true,
+        mood: 'soft',
+        title: 'Fin 2 — Entre chute et réveil',
+        heroText: `Elle n’a pas tout réglé, mais elle voit enfin plus clair en elle-même.`,
+        text: `Naya a trébuché, douté, parfois choisi trop vite. Mais elle ouvre enfin les yeux. Elle comprend que tomber n'empêche pas de se relever. Ce n'est pas encore la paix, mais c'est déjà le début d'une conscience nouvelle.`
+      },
+      endingRebuild: {
+        ending: true,
+        mood: 'hope',
+        title: 'Fin 3 — Je reprends ma vie',
+        heroText: `Son histoire ne devient pas parfaite. Elle devient surtout enfin la sienne.`,
+        text: `Naya choisit sa route. Son histoire n'est pas parfaite, mais elle devient enfin la sienne. Elle n'attend plus qu'on la sauve. Elle avance, elle apprend, elle construit son avenir à son rythme.`
+      }
+    };
+
+    let currentScene = 'cover';
+
+    function addHistory(item) {
+      state.history.push(item);
+      updateSidebar();
+    }
+
+    function updateSidebar() {
+      const profileTags = document.getElementById('profileTags');
+      const historyList = document.getElementById('historyList');
+      const confidenceVal = document.getElementById('confidenceVal');
+      const freedomVal = document.getElementById('freedomVal');
+      const emotionVal = document.getElementById('emotionVal');
+      const confidenceBar = document.getElementById('confidenceBar');
+      const freedomBar = document.getElementById('freedomBar');
+      const emotionBar = document.getElementById('emotionBar');
+      const avatarBody = document.getElementById('avatarBody');
+
+      const tags = [];
+      if (state.style) tags.push(`<span class="tag">Style : ${state.style}</span>`);
+      if (state.personality) tags.push(`<span class="tag">Caractère : ${state.personality}</span>`);
+      if (state.dream) tags.push(`<span class="tag">Rêve : ${state.dream}</span>`);
+      profileTags.innerHTML = tags.length ? tags.join('') : `<span class="tag">Personnalise Naya</span>`;
+
+      historyList.innerHTML = state.history.length ? state.history.map(item => `<li>${item}</li>`).join('') : '<li>Aucun choix pour le moment.</li>';
+
+      confidenceVal.textContent = state.confidence;
+      freedomVal.textContent = state.freedom;
+      emotionVal.textContent = state.emotion;
+      confidenceBar.style.width = `${state.confidence}%`;
+      freedomBar.style.width = `${state.freedom}%`;
+      emotionBar.style.width = `${state.emotion}%`;
+      avatarBody.style.background = wardrobeStyles[state.style] || 'linear-gradient(180deg, #64748b, #334155)';
+    }
+
+    function sceneChipLabel() {
+      const labels = {
+        cover: 'Accueil',
+        soft: 'Moment calme',
+        tense: 'Tension',
+        party: 'Soirée',
+        romance: 'Romance',
+        hope: 'Nouveau départ'
+      };
+      return labels[state.currentMood] || 'Scène';
+    }
+
+    function renderHero() {
+      const scene = scenes[currentScene];
+      const heroMount = document.getElementById('heroMount');
+      if (!scene) return;
+
+      const title = scene.cover ? scene.title : scene.title;
+      const sub = scene.cover ? (scene.subtitle || 'Visual novel') : sceneChipLabel();
+      const text = scene.heroText || scene.text;
+
+      heroMount.innerHTML = `
+        <div class="hero-card">
+          <div class="badge">${sub}</div>
+          ${scene.cover ? `<h1>${title}</h1>` : `<h2>${title}</h2>`}
+          <p>${text}</p>
+        </div>
+      `;
+    }
+
+    function renderMessages(scene) {
+      if (!scene.messages || !scene.messages.length) return '';
+      return `
+        <div class="message-list">
+          ${scene.messages.map(msg => `
+            <div class="message-card">
+              <div class="message-head">
+                <strong>${msg.from}</strong>
+                <span>${msg.time}</span>
+              </div>
+              <div class="message-body">${msg.body}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderScene(key) {
+      currentScene = key;
+      const scene = scenes[key];
+      const game = document.getElementById('game');
+      setMood(scene.mood || 'soft');
+
+      if (scene.cover) {
+        game.innerHTML = `
+          <div class="scene-chip">✦ ${sceneChipLabel()}</div>
+          <div class="story-card">
+            <h3>${scene.title}</h3>
+            <p>${scene.text}</p>
+          </div>
+          <button class="choice-card" onclick="renderScene('introStyle')">
+            <strong>Commencer l’histoire</strong>
+            <span>Lancer la version interactive de Bazardée.</span>
+          </button>
+        `;
+        updateSidebar();
+        return;
+      }
+
+      let html = `
+        <div class="scene-chip">✦ ${sceneChipLabel()}</div>
+        <div class="story-card">
+          <h3>${scene.title}</h3>
+          <p>${scene.text}</p>
+        </div>
+        ${renderMessages(scene)}
+      `;
+
+      if (scene.ending) {
+        html += `
+          <div class="story-card">
+            <h3>Ton dénouement</h3>
+            <p>${scene.text}</p>
+            <p style="margin-top:12px;color:#c4b5fd;">Stat final — Confiance : ${state.confidence} · Liberté : ${state.freedom} · Émotion : ${state.emotion}</p>
+          </div>
+          <button class="choice-card" onclick="restartGame()">
+            <strong>Rejouer l’histoire</strong>
+            <span>Relancer une partie et tester une autre route.</span>
+          </button>
+        `;
+      } else {
+        html += `<div class="choices" id="choicesBlock">`;
+        scene.choices.forEach((choice, index) => {
+          html += `
+            <button class="choice-card" onclick="choose(${index})">
+              <strong>${choice.label}</strong>
+              <span>${choice.desc}</span>
+            </button>
+          `;
+        });
+        html += `</div>`;
+      }
+
+      game.innerHTML = html;
+      updateSidebar();
+    }
+
+    function choose(index) {
+      const scene = scenes[currentScene];
+      const choice = scene.choices[index];
+      if (choice.action) choice.action();
+      renderScene(choice.next);
+      document.querySelector('.phone').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function quickWardrobe(style) {
+      state.style = style;
+      updateSidebar();
+    }
+
+    function restartGame() {
+      state.style = null;
+      state.personality = null;
+      state.dream = null;
+      state.history = [];
+      state.confidence = 50;
+      state.freedom = 50;
+      state.emotion = 50;
+      renderScene('cover');
+    }
+
+    function scrollToChoices() {
+      const el = document.getElementById('choicesBlock');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function scrollToStats() {
+      const el = document.getElementById('statsPanel');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    let audioCtx = null;
+    let gainNode = null;
+    let timer = null;
+
+    function beep(freq = 220, duration = 0.16, type = 'sine', volume = 0.02) {
+      if (!audioCtx || !state.musicOn) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = volume;
+      osc.connect(gain);
+      gain.connect(gainNode);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    function stopMoodLoop() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function playMood() {
+      stopMoodLoop();
+      if (!state.musicOn) return;
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0.18;
+        gainNode.connect(audioCtx.destination);
+      }
+
+      const moods = {
+        cover: () => { beep(261.63, 0.18, 'triangle', 0.018); setTimeout(() => beep(329.63, 0.18, 'triangle', 0.016), 220); },
+        soft: () => { beep(220, 0.22, 'sine', 0.016); setTimeout(() => beep(277.18, 0.16, 'sine', 0.012), 260); },
+        tense: () => { beep(164.81, 0.15, 'sawtooth', 0.016); setTimeout(() => beep(155.56, 0.12, 'sawtooth', 0.014), 210); },
+        party: () => { beep(293.66, 0.09, 'square', 0.014); setTimeout(() => beep(392.0, 0.09, 'square', 0.014), 160); setTimeout(() => beep(440.0, 0.09, 'square', 0.014), 320); },
+        romance: () => { beep(349.23, 0.18, 'triangle', 0.016); setTimeout(() => beep(392.0, 0.18, 'triangle', 0.014), 250); },
+        hope: () => { beep(261.63, 0.16, 'triangle', 0.016); setTimeout(() => beep(392.0, 0.16, 'triangle', 0.014), 220); }
+      };
+
+      const fn = moods[state.currentMood] || moods.soft;
+      fn();
+      timer = setInterval(fn, state.currentMood === 'party' ? 900 : 1700);
+    }
+
+    async function toggleMusic() {
+      state.musicOn = !state.musicOn;
+      const labels = state.musicOn ? 'Couper le son' : 'Activer le son';
+      document.getElementById('musicBtn').textContent = labels;
+      document.getElementById('musicTopBtn').textContent = state.musicOn ? '🔊' : '♫';
+
+      if (state.musicOn) {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          gainNode = audioCtx.createGain();
+          gainNode.gain.value = 0.18;
+          gainNode.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        playMood();
+      } else {
+        stopMoodLoop();
+      }
+    }
+
+    document.getElementById('restartBtn').addEventListener('click', restartGame);
+    document.getElementById('musicBtn').addEventListener('click', toggleMusic);
+    document.getElementById('musicTopBtn').addEventListener('click', toggleMusic);
+
+    renderScene(currentScene);
+  </script>
+</body>
+</html>
